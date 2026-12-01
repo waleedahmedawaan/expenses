@@ -71,6 +71,8 @@ svg{display:block}
 .banner .b-emoji{font-size:24px;flex:none}
 .banner small{color:var(--muted);font-size:14px}
 button.banner:active{background:var(--surface-2)}
+.banner.alert{box-shadow:inset 0 0 0 2px var(--warn)}
+.banner.alert b{color:var(--warn)}
 
 .section{margin:0 0 16px}
 .section-label{font-size:14px;font-weight:600;color:var(--muted);margin:0 6px 8px}
@@ -268,6 +270,14 @@ button.banner:active{background:var(--surface-2)}
     <span class="b-emoji" aria-hidden="true">💾</span>
     <span><b>Time to save a backup</b><br><small>So nothing is lost if the phone changes</small></span>
   </button>
+  <div class="banner alert" id="saveBanner" role="alert" hidden>
+    <span class="b-emoji" aria-hidden="true">⚠️</span>
+    <span><b id="saveBannerTitle">The last change was not saved</b><br><small id="saveBannerText">The iPhone may be full. Free up some space (Settings → General → iPhone Storage), then try again.</small></span>
+  </div>
+  <div class="banner alert" id="errBanner" role="alert" hidden>
+    <span class="b-emoji" aria-hidden="true">⚠️</span>
+    <span><b>Something went wrong</b><br><small>Your saved expenses are safe. Close the app fully, then open it again.</small></span>
+  </div>
 
   <section class="section" id="dueBox" hidden aria-labelledby="dueLabel">
     <div class="section-label" id="dueLabel">🔁 Bills due · tap one to change the amount</div>
@@ -419,6 +429,10 @@ button.banner:active{background:var(--surface-2)}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
+// Runs before the app: if anything in the app breaks, say so instead of showing a half-empty screen.
+addEventListener('error', function () { var b = document.getElementById('errBanner'); if (b) b.hidden = false; });
+</script>
+<script>
 (() => {
   'use strict';
 
@@ -475,9 +489,26 @@ button.banner:active{background:var(--surface-2)}
     try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; }
     catch { return fallback; }
   }
+  // A failed save leaves a banner up (a toast is easy to miss) until a later save works.
+  let saveFailed = false;
   function writeStore(key, val) {
-    try { localStorage.setItem(key, JSON.stringify(val)); return true; }
-    catch { toast('Could not save. The phone may be out of space.'); return false; }
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+      if (saveFailed) { saveFailed = false; $('saveBanner').hidden = !damagedFound; showDamagedText(); }
+      return true;
+    } catch {
+      saveFailed = true;
+      $('saveBannerTitle').textContent = 'The last change was not saved';
+      $('saveBannerText').textContent = 'The iPhone may be full. Free up some space (Settings → General → iPhone Storage), then try again.';
+      $('saveBanner').hidden = false;
+      toast('Could not save. The phone may be out of space.');
+      return false;
+    }
+  }
+  function showDamagedText() {
+    if (!damagedFound) return;
+    $('saveBannerTitle').textContent = 'Some saved data could not be read';
+    $('saveBannerText').textContent = 'It is kept safely on this phone. Tap ⋯, save a backup, and send the file to whoever set up this app.';
   }
 
   /* ---------- data ---------- */
@@ -505,24 +536,43 @@ button.banner:active{background:var(--surface-2)}
   }
 
   // Anything the app can't read is kept untouched (never thrown away).
+  let damagedFound = false;
+  const storeKeys = () => { const ks = []; try { for (let i = 0; i < localStorage.length; i++) ks.push(localStorage.key(i)); } catch {} return ks; };
+  // Copies of saved data that could not be read (kept once each; included in every backup).
+  function damagedCopies() {
+    const out = {};
+    for (const k of storeKeys()) if (/^expenses\..*\.damaged(\.\d+)?$/.test(k)) { try { out[k] = localStorage.getItem(k); } catch {} }
+    return out;
+  }
+  function keepDamaged(key, raw) {
+    damagedFound = true;
+    if (Object.values(damagedCopies()).includes(raw)) return; // already kept (the app may be opened many times)
+    try { localStorage.setItem(localStorage.getItem(key + '.damaged') === null ? key + '.damaged' : key + '.damaged.' + Date.now(), raw); } catch {}
+  }
   function loadList(key, valid, cleanFn) {
     let raw = null;
     try { raw = localStorage.getItem(key); } catch {}
     let list = [];
     if (raw) {
-      try { list = JSON.parse(raw); }
-      catch { try { localStorage.setItem(key + '.damaged.' + Date.now(), raw); } catch {} }
+      try { list = JSON.parse(raw); } catch { list = null; }
+      if (!Array.isArray(list)) { keepDamaged(key, raw); list = []; }
     }
-    if (!Array.isArray(list)) list = [];
     return { good: list.filter(valid).map(cleanFn), bad: list.filter(x => !valid(x)) };
+  }
+  // Settings with a wrong type are dropped instead of breaking the screen.
+  function cleanMeta(m) {
+    if (!m || typeof m !== 'object' || Array.isArray(m)) return {};
+    if ('budget' in m && !validAmount(m.budget)) delete m.budget;
+    for (const k of ['lastBackup', 'firstUse']) if (k in m && !(Number.isFinite(m[k]) && m[k] > 0)) delete m[k];
+    if ('bankSkip' in m && !Array.isArray(m.bankSkip)) delete m.bankSkip;
+    return m;
   }
   let expenses = [], unreadable = [], bills = [], billsUnreadable = [];
   function loadExpenses() { ({ good: expenses, bad: unreadable } = loadList(KEY, isValid, clean)); }
   function loadBills() { ({ good: bills, bad: billsUnreadable } = loadList(BILLS, isBill, cleanBill)); }
   loadExpenses();
   loadBills();
-  let meta = readStore(META, {});
-  if (!meta || typeof meta !== 'object') meta = {};
+  let meta = cleanMeta(readStore(META, {}));
 
   const allStored = () => (unreadable.length ? expenses.concat(unreadable) : expenses);
   const allBills = () => (billsUnreadable.length ? bills.concat(billsUnreadable) : bills);
@@ -1131,15 +1181,16 @@ button.banner:active{background:var(--surface-2)}
   }
   function updateBackupBanner() {
     const since = meta.lastBackup || meta.firstUse;
-    const limit = meta.lastBackup ? 30 : 14;
+    const limit = meta.lastBackup ? 14 : 7;
     $('backupBanner').hidden = !(expenses.length && since && Date.now() - since > limit * DAY);
   }
   function openBackup() { updateLastBackupText(); openPanel('backupPanel', 'backupBtn'); }
 
   async function backup() {
-    if (!expenses.length && !bills.length) { toast('Nothing to back up yet'); return; }
-    const data = JSON.stringify({ app: 'expenses', version: 2, exported: new Date().toISOString(),
-      expenses: allStored(), bills: allBills(), budget: meta.budget || null }, null, 1);
+    const damaged = damagedCopies();
+    if (!expenses.length && !bills.length && !unreadable.length && !Object.keys(damaged).length) { toast('Nothing to back up yet'); return; }
+    const data = JSON.stringify(Object.assign({ app: 'expenses', version: 2, exported: new Date().toISOString(),
+      expenses: allStored(), bills: allBills(), budget: meta.budget || null }, Object.keys(damaged).length ? { damaged } : {}), null, 1);
     const name = `expenses-backup-${ymd(new Date())}.json`;
     let file;
     try { file = new File([data], name, { type: 'application/json' }); } catch { file = null; }
@@ -2001,13 +2052,14 @@ button.banner:active{background:var(--surface-2)}
   window.addEventListener('storage', e => {
     if (e.key === KEY) { loadExpenses(); quickCache = null; render(); }
     else if (e.key === BILLS) { loadBills(); quickCache = null; render(); }
-    else if (e.key === META) { meta = readStore(META, {}) || {}; render(); }
+    else if (e.key === META) { meta = cleanMeta(readStore(META, {})); render(); }
   });
 
   /* ---------- install hint (iPhone Safari, not yet on Home Screen) ---------- */
   $('installBanner').hidden = !(isIOS && !standalone);
 
   /* ---------- start ---------- */
+  if (damagedFound) { showDamagedText(); $('saveBanner').hidden = false; }
   render();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {

@@ -1,7 +1,7 @@
 // Offline support.
 // Try the internet first (so updates show up), but if it is slow (> 3 s) or
 // unavailable, use the copy saved on the phone so the app always opens.
-const CACHE = 'expenses-v4';
+const CACHE = 'expenses-v5';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 const TIMEOUT_MS = 3000;
 

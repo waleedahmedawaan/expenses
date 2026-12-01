@@ -82,12 +82,23 @@ A daily reminder in the **Reminders** app works just as well and is simpler.
 ### If the rows look wrong
 The bank's screen layout decides how the text comes out. In the review list, open **Something looks wrong? → Copy this text** and send that text, with the screenshot, to whoever maintains the app. The reading rules live in `index.html` between `BANK-PARSER-START` and `BANK-PARSER-END`.
 
-## Backup (once a month)
+## Backup (every 2 weeks)
 The data lives only on her phone, and **removing the app icon removes the data too**.
 Tap **⋯ → Save a backup**, then choose **Save to Files** (iCloud Drive).
 On a new phone: install the app, then **⋯ → Restore from a backup** and pick that file in Files.
 Restoring never deletes anything. It only adds expenses that are missing.
-The app also shows a reminder when a backup is overdue.
+The app shows a reminder 7 days after first use if there is no backup yet, then 14 days after each backup.
+
+## How the data is protected
+- **Every change is saved at once** on the phone. Closing the app or restarting the phone loses nothing.
+- **If a save fails** (for example, the iPhone is full), the entry stays on screen and a red banner stays up until a later save works. Nothing is dropped silently.
+- **Saved data the app can't read is never deleted.** It is kept on the phone and included in every backup, and a banner says so.
+- **If something in the app breaks**, a banner says the data is safe and asks her to reopen the app.
+- **Works offline**, and the app asks the iPhone to keep its storage permanently.
+- **What can still lose data:** deleting the app icon, clearing Safari's website data, or losing the phone, if there is no recent backup. Backups in iCloud Drive are the real safety net.
+- Don't rename the GitHub repository or account. The app's address would change, and the installed icon would start empty. A backup would restore it.
+
+QA tests live in the `expense-app-qa` folder next to this one. Run them before every update.
 
 ## Changing the categories
 In `index.html`, find `const CATS = [` and change the names or emojis. Don't change the `id` values of categories that already have expenses saved under them.
