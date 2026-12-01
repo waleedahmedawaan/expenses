@@ -184,6 +184,46 @@ button.banner:active{background:var(--surface-2)}
 .stat-bar i{display:block;height:100%;border-radius:3px;background:var(--accent)}
 .stats-empty{text-align:center;color:var(--muted);padding:18px 0 8px}
 .stats-hint{font-size:13px;color:var(--muted);text-align:center;margin:6px 0 4px}
+.panel-sep{font-size:14px;font-weight:600;color:var(--muted);margin:18px 6px 8px}
+
+/* ---------- bank import ---------- */
+#importPanel{height:90vh;height:90dvh;display:flex;flex-direction:column;overflow:hidden}
+.imp-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -18px;padding:2px 18px 8px}
+.imp-text{display:block;width:100%;min-height:92px;border-radius:16px;border:1px dashed var(--muted);background:var(--surface);color:var(--ink);font:inherit;font-size:16px;padding:12px 14px;resize:none;-webkit-appearance:none;appearance:none}
+.imp-text::placeholder{color:var(--muted)}
+.imp-msg{font-size:15px;font-weight:600;color:var(--warn);margin:10px 4px 0}
+.imp-help{margin:16px 2px 4px;font-size:15px;color:var(--muted)}
+.imp-help summary{font-weight:650;color:var(--accent);padding:8px 0;cursor:pointer}
+.imp-help ol{margin:4px 0 8px;padding-left:22px}
+.imp-help li{margin:4px 0}
+.imp-help b{color:var(--ink)}
+.imp-list{background:var(--surface);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;margin:0 0 12px}
+.imp-row{display:flex;align-items:center;gap:4px;padding:6px 8px 6px 10px}
+.imp-row+.imp-row,.imp-picker+.imp-row{border-top:1px solid var(--line)}
+.imp-cat{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:22px;flex:none}
+.imp-cat:active{transform:scale(.94)}
+.imp-check{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;padding:6px 4px 6px 8px;border-radius:12px;min-height:52px}
+.imp-check:active{background:var(--surface-2)}
+.imp-main{flex:1;min-width:0}
+.imp-top{display:flex;align-items:baseline;gap:8px}
+.imp-desc{flex:1;min-width:0;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.imp-sub{display:block;font-size:13px;color:var(--muted);margin-top:1px}
+.imp-sub.warn{color:var(--warn);font-weight:600}
+.imp-amt{font-weight:650;font-size:16px;white-space:nowrap}
+.imp-box{width:26px;height:26px;border-radius:8px;border:2px solid var(--muted);display:grid;place-items:center;flex:none;color:#fff}
+.imp-check[aria-checked="true"] .imp-box{background:var(--accent);border-color:var(--accent)}
+.imp-row.off .imp-desc,.imp-row.off .imp-amt{color:var(--muted)}
+.imp-row.off .imp-cat{opacity:.55}
+.imp-check[aria-disabled="true"]{cursor:default}
+.imp-check[aria-disabled="true"] .imp-box{border-style:dashed;opacity:.5}
+.imp-picker{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:4px 10px 10px;background:var(--surface)}
+.imp-picker button{height:46px;border-radius:12px;font-size:21px;display:grid;place-items:center}
+.imp-picker button[aria-pressed="true"]{box-shadow:inset 0 0 0 3px var(--accent)}
+.link-btn{display:block;width:100%;height:46px;border-radius:14px;font-weight:650;font-size:16px;color:var(--accent)}
+.link-btn:active{background:var(--surface-2)}
+.imp-raw{white-space:pre-wrap;font-size:12px;background:var(--surface);border-radius:12px;padding:10px;max-height:200px;overflow:auto;color:var(--ink);margin:6px 0}
+.imp-foot{flex:none;padding-top:8px}
+.imp-foot .done-btn:disabled{opacity:.4}
 
 /* ---------- toast ---------- */
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translate(-50%,20px);z-index:40;max-width:calc(100% - 32px);width:max-content;background:var(--btn);color:var(--on-btn);border-radius:16px;padding:12px 16px;font-size:15px;font-weight:550;display:flex;align-items:center;gap:14px;opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility 0s linear .2s;box-shadow:0 8px 24px rgba(0,0,0,.2)}
@@ -205,7 +245,7 @@ button.banner:active{background:var(--surface-2)}
     <button class="icon-btn" id="nextMonth" aria-label="Next month">
       <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
-    <button class="icon-btn" id="menuBtn" aria-label="Backup">
+    <button class="icon-btn" id="menuBtn" aria-label="More: add from bank, backup">
       <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg>
     </button>
   </header>
@@ -316,7 +356,12 @@ button.banner:active{background:var(--surface-2)}
 
 <section class="panel" id="backupPanel" role="dialog" aria-modal="true" aria-labelledby="backupTitle" aria-hidden="true">
   <div class="grab" aria-hidden="true"></div>
-  <h2 id="backupTitle">Backup</h2>
+  <h2 id="backupTitle">More</h2>
+  <button class="panel-btn" id="importBtn">
+    <span class="b-emoji" aria-hidden="true">🏦</span>
+    <span><b>Add from bank screenshots</b><small>Paste the text copied from the screenshots</small></span>
+  </button>
+  <div class="panel-sep">Backup</div>
   <p>Your expenses are saved only on this phone. Removing the app icon also removes them. Save a backup once a month so nothing is lost.</p>
   <button class="panel-btn" id="backupBtn">
     <span class="b-emoji" aria-hidden="true">💾</span>
@@ -329,6 +374,46 @@ button.banner:active{background:var(--surface-2)}
   <input type="file" id="restoreFile" accept=".json,application/json" hidden>
   <p class="meta" id="lastBackupText">Last backup: never</p>
   <button class="done-btn" id="backupClose">Done</button>
+</section>
+
+<section class="panel" id="importPanel" role="dialog" aria-modal="true" aria-labelledby="importTitle" aria-hidden="true">
+  <div class="grab" aria-hidden="true"></div>
+  <h2 id="importTitle">Add from bank</h2>
+  <p id="importSub"></p>
+  <div class="imp-body" id="importBody">
+    <div id="impPaste">
+      <button class="panel-btn" id="pasteBtn">
+        <span class="b-emoji" aria-hidden="true">📋</span>
+        <span><b>Paste</b><small>Then tap “Paste” again if the iPhone asks</small></span>
+      </button>
+      <textarea class="imp-text" id="pasteBox" rows="3" placeholder="…or tap and hold here, then tap Paste" aria-label="Paste the bank text here" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+      <div class="imp-msg" id="pasteMsg" role="alert" hidden></div>
+      <details class="imp-help" id="pasteHelp">
+        <summary>How do I copy the text?</summary>
+        <ol>
+          <li>In the Askari app, open the list of transactions and take a <b>screenshot</b>. Scroll and take more if the list is long.</li>
+          <li>In <b>Photos</b>, select the screenshots, tap <b>Share</b>, then <b>Bank to Expenses</b>. The text is copied.</li>
+          <li>Come back here and tap <b>Paste</b>.</li>
+        </ol>
+        <p>No shortcut? Open one screenshot in Photos, tap the <b>text button</b> at the bottom right, then <b>Copy All</b>. Paste it here, then add the next screenshot the same way.</p>
+        <p>The text is read on this phone only. Nothing is sent anywhere.</p>
+      </details>
+    </div>
+    <div id="impReview" hidden>
+      <div class="imp-list" id="importList" role="group" aria-label="Transactions found"></div>
+      <button class="link-btn" id="pasteMore">+ Paste another screenshot</button>
+      <details class="imp-help">
+        <summary>Something looks wrong?</summary>
+        <p>The rows come from the text below. If they don’t match the screenshot, copy this text and send it to whoever set up the app, so the reading can be improved.</p>
+        <pre class="imp-raw" id="importRaw"></pre>
+        <button class="link-btn" id="copyRaw">Copy this text</button>
+      </details>
+    </div>
+  </div>
+  <div class="imp-foot">
+    <button class="done-btn" id="importAdd" hidden></button>
+    <button class="link-btn" id="importCancel">Cancel</button>
+  </div>
 </section>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -934,14 +1019,15 @@ button.banner:active{background:var(--surface-2)}
     });
   }
 
-  $('addBtn').addEventListener('click', () => {
-    // In iPhone Safari (not installed), data stays in Safari only. Warn once.
+  // In iPhone Safari (not installed), data stays in Safari only. Warn once.
+  function okToAddHere() {
     if (isIOS && !standalone && !meta.safariOk) {
-      if (!confirm('Tip: install the app first.\n\nTap Share, then “Add to Home Screen”, and use the new icon. Expenses added here in Safari will NOT show in the installed app.\n\nAdd here in Safari anyway?')) return;
+      if (!confirm('Tip: install the app first.\n\nTap Share, then “Add to Home Screen”, and use the new icon. Expenses added here in Safari will NOT show in the installed app.\n\nAdd here in Safari anyway?')) return false;
       meta.safariOk = true; saveMeta();
     }
-    openSheet(null);
-  });
+    return true;
+  }
+  $('addBtn').addEventListener('click', () => { if (okToAddHere()) openSheet(null); });
   $('closeSheet').addEventListener('click', () => {
     if (!editingId && !sheetBillId && amountStr && !confirm('Discard this expense?')) return;
     closeSheet();
@@ -978,7 +1064,7 @@ button.banner:active{background:var(--surface-2)}
     document.body.classList.remove('lock');
     if (!silent && panelReturn && document.contains(panelReturn)) panelReturn.focus({ preventScroll: true });
   }
-  $('backdrop').addEventListener('click', () => closePanel());
+  $('backdrop').addEventListener('click', () => { if (okToDropImport()) closePanel(); });
 
   /* ---------- details: where the money went + budget ---------- */
   function renderStats() {
@@ -1131,6 +1217,740 @@ button.banner:active{background:var(--surface-2)}
     if (f) await restoreFrom(f);
   });
 
+  /* BANK-PARSER-START
+     Turns text read from bank-app screenshots into transactions. Runs fully on the phone.
+     Text from screenshots comes in two orders: row by row ("Imtiaz  PKR 4,560"), or column by
+     column (all descriptions first, then all amounts). Both are handled by collecting the
+     descriptions/dates and the amounts separately (each in top-to-bottom order) and pairing them. */
+  const BankParser = (() => {
+    const DAY_MS = 86400000;
+    const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+    const MON = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?';
+    const YR = '(?:[\\s,\\-\\/.]*(\\d{4}|\\d{2})(?![\\d:]|[.,]\\d))?';
+    const DATE_RES = [
+      [/\b(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})\b/g, m => [[m[1], +m[2] - 1, +m[3]]]],
+      [/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4}|\d{2})(?![\d:])/g, m => [[m[3], +m[2] - 1, +m[1]], [m[3], +m[1] - 1, +m[2]]]], // day first (Pakistan), else month first
+      [new RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)?[\\s\\-\\/.,]*' + MON + '\\b' + YR, 'gi'), m => [[m[3], MONTHS[m[2].slice(0, 3).toLowerCase()], +m[1]]]],
+      [new RegExp('\\b' + MON + '[\\s\\-\\/.,]*(\\d{1,2})(?:st|nd|rd|th)?\\b' + YR, 'gi'), m => [[m[3], MONTHS[m[1].slice(0, 3).toLowerCase()], +m[2]]]],
+      [/^(\s*)(\d{1,2})[\/\-](\d{1,2})(?![\d\/\-.,:])/g, m => [[null, +m[3] - 1, +m[2]], [null, +m[2] - 1, +m[3]]]],
+    ];
+    const TIME_RE = /\b\d{1,2}:\d{2}(?::\d{2})?(?:\s*[ap]\.?\s?m\b\.?)?|\b[ap]\.?m\.?(?=\s|$)/gi;
+    const NUM_RE = /\d{1,2}(?:,\d{2})+,\d{3}(?:\.\d{1,2})?|\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?/g;
+    const HEADER_WORDS = new Set(('date value posting txn trx transaction transactions description details detail narration particulars ' +
+      'debit debits credit credits balance amount amounts withdrawal withdrawals deposit deposits type status ref reference no cheque chq ' +
+      'instrument pkr rs dr cr in out money history recent mini statement e-statement account accounts activity all filter search ' +
+      'download share view see more load show back done close home menu cards payments pay transfers today\'s ' +
+      'askari akbl bank banking digital mobile app lte 4g 5g wifi sos my your').split(' '));
+    const OK_WORDS = /\b(successful|successfully|success|completed?|posted|processed|approved|pending)\b/gi;
+    const FAIL_WORDS = /\b(failed|unsuccessful|declined|rejected|cancell?ed)\b/gi;
+    const BAL_LABEL = /\b(available|current|ledger|closing|opening|actual|book|avl|avail|total)\.?\s*(bal|balance)\b|^bal(ance)?\b|\bbalance\s*(b\/?f|c\/?f|brought|carried)/i;
+    const JUNK = /^(pk\d{2}[a-z]{4}\w*|[x*•.]{3,}[\s-]*\d*|a\/c\b.*|acc(oun)?t\.? ?(no|number|#|title).*|iban\b.*|branch\b.*|cnic\b.*|from|to|period|statement period)$/i;
+
+    const parseDay = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).getTime(); };
+    function mkDate(y, m, d, now) {
+      if (!(m >= 0 && m <= 11) || !(d >= 1 && d <= 31)) return null;
+      const lim = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      let yy = y == null ? null : String(y).length === 2 ? 2000 + +y : +y;
+      if (yy == null) { yy = now.getFullYear(); if (new Date(yy, m, d) > lim) yy--; }
+      const dt = new Date(yy, m, d);
+      if (dt.getMonth() !== m || dt.getDate() !== d || dt > lim || dt < new Date(lim - 420 * DAY_MS)) return null;
+      return `${dt.getFullYear()}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+
+    function takeDates(s, now) {
+      const dates = [];
+      for (const [re, f] of DATE_RES) {
+        s = s.replace(re, (...m) => {
+          for (const [y, mo, d] of f(m)) { const v = mkDate(y, mo, d, now); if (v) { dates.push(v); return ' '; } }
+          return m[0];
+        });
+      }
+      s = s.replace(/\b(today|yesterday)\b/gi, w => {
+        const t = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (/^y/i.test(w) ? 1 : 0));
+        dates.push(mkDate(t.getFullYear(), t.getMonth(), t.getDate(), now));
+        return ' ';
+      });
+      return { dates, rest: s };
+    }
+
+    // Amounts need a sign of being money: "PKR"/"Rs", a comma, decimals, Dr/Cr, or a line of their own.
+    function takeAmounts(s) {
+      const found = [];
+      // Common misreads inside an amount right after PKR/Rs: O/o/e -> 0, l/I -> 1, S -> 5, B -> 8.
+      s = s.replace(/((?:pkr|rs)\.?\s*[+\-]?\s*)([0-9oOlIeSB][0-9oOlIeSB,.]*[0-9oO])(?![\w])/gi,
+        (m, p, n) => /\d/.test(n) ? p + n.replace(/[oOe]/g, '0').replace(/[lI]/g, '1').replace(/S/g, '5').replace(/B/g, '8') : m);
+      // The letter O read for a zero inside a formatted amount ("1O,000.00 DR").
+      s = s.replace(/(^|[^\w])([0-9oO]{1,3}(?:,[0-9oO]{2,3})+(?:\.[0-9oO]{1,2})?)(?!\w)/g, (m, p, n) => (/\d/.test(n) && /o/i.test(n) ? p + n.replace(/[oO]/g, '0') : m));
+      // "PKR 1 200.00": thousands separated by a space.
+      s = s.replace(/((?:pkr|rs)\.?\s*[+\-]?\s*)(\d{1,3})((?: \d{3})+)(?=[.,]\d|\b)/gi, (m, p, a, b) => p + a + b.replace(/ /g, ','));
+      const alone = /^[\s+\-()]*(?:(?:pkr|rs)\.?)?[\s+\-()]*[\d,.]+[\s\-()]*(?:(?:dr|cr)\.?)?\s*$/i.test(s);
+      const spans = [];
+      let m;
+      NUM_RE.lastIndex = 0;
+      while ((m = NUM_RE.exec(s))) {
+        const a = m.index, b = a + m[0].length;
+        const before = s[a - 1] || ' ', after = s[b] || ' ';
+        if (/[A-Za-z0-9.,\/:#%]/.test(before) && !/(^|[^a-z])(pkr|rs)\.?$/i.test(s.slice(Math.max(0, a - 6), a))) continue;
+        if (/^[.,]\d/.test(s.slice(b))) continue;
+        const post = /^\s*(\))?\s*([+\-](?!\s*\d))?\s*(?:\b|(?=[dc]))((?:dr|cr)\b\.?)?/i.exec(s.slice(b));
+        if (/[A-Za-z0-9%]/.test(after) && !(post && post[3])) continue;
+        const pre = /(\(\s*)?([+\-]\s*)?((?:pkr|rs)\.?\s*)?([+\-]\s*)?(\(\s*)?$/i.exec(s.slice(Math.max(0, a - 12), a));
+        const cur = !!(pre && pre[3]);
+        const dc = post && post[3] ? post[3].slice(0, 2).toLowerCase() : '';
+        const hasMark = cur || dc || m[0].includes(',') || m[0].includes('.') || alone;
+        if (!hasMark) continue;
+        if (!cur && /^0\d/.test(m[0])) continue; // phone/account fragments
+        const v = parseFloat(m[0].replace(/,/g, ''));
+        if (!isFinite(v) || v >= 1e9) continue;
+        const sign = pre && (pre[2] || pre[4]) ? (pre[2] || pre[4]).trim() : '';
+        let credit = null;
+        const tail = post && post[2] ? post[2] : '';
+        if (sign === '+' || dc === 'cr' || tail === '+') credit = true;
+        else if (sign === '-' || dc === 'dr' || tail === '-' || (pre && (pre[1] || pre[5]))) credit = false;
+        found.push({ v, credit, weak: !(cur || dc || m[0].includes(',') || m[0].includes('.')) }); // a bare number on its own line
+        spans.push([a - (pre ? pre[0].length : 0), b + (post ? post[0].length : 0)]);
+      }
+      for (let k = spans.length - 1; k >= 0; k--) s = s.slice(0, spans[k][0]) + ' ' + s.slice(spans[k][1]);
+      // "PKR" followed by digits that could not be read as an amount: keep a placeholder so rows don't shift.
+      s = s.replace(/(?:[+\-]\s*)?\b(?:pkr|rs)\b\.?\s*[+\-]?\s*\d[\w,.]*/gi, () => { found.push({ v: null, bad: true, credit: null }); return ' '; });
+      return { amounts: found, rest: s };
+    }
+
+    function cleanText(s) {
+      return s.replace(/\b(pkr|rs)\b\.?/gi, ' ').replace(/[|•·*#_=~<>]+/g, ' ')
+        .replace(/(^|\s)[\d.,]*\d[.,][\d.,]*(?=\s|$)/g, ' ') // leftover number fragments
+        .replace(/\s+/g, ' ').trim().replace(/^[Il]\s+(?=[A-Z]{2})/, '') // table border read as "I"
+        .replace(/^[\s\-:,.;\/+()]+|[\s\-:,;\/+(]+$/g, '').trim();
+    }
+    const isHeader = low => { const w = low.split(/\s+/).map(x => x.replace(/[():.\/\-]/g, '')).filter(Boolean); return w.length > 0 && w.every(x => HEADER_WORDS.has(x)); };
+
+    // One entry per line: { date, text, amounts, failed } or markers { sep } / { balHead }.
+    function readLines(text, now) {
+      const out = [];
+      let balanceNext = false, pendingSign = '';
+      const lines = String(text || '').replace(/\r/g, '\n').split('\n');
+      for (let raw of lines) {
+        raw = raw.replace(/[−–—]/g, '-').replace(/[ \t]/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!raw) continue;
+        if (/^[-=_#*~]{3,}$/.test(raw)) { out.push({ sep: true }); balanceNext = false; continue; }
+        const { dates, rest } = takeDates(raw, now);
+        if (dates.length >= 2 && (/\b(to|from|till|until|period|between)\b/i.test(raw) || Math.abs(parseDay(dates[0]) - parseDay(dates[dates.length - 1])) > 7 * DAY_MS)) continue; // "01 Nov 2026 to 30 Nov 2026"
+        let s = rest.replace(TIME_RE, ' ');
+        if (pendingSign && /^\s*[\d,.]+/.test(s)) s = pendingSign + ' ' + s;
+        pendingSign = '';
+        const got = takeAmounts(s);
+        // Status words ("Successful", "Failed") are not part of the description.
+        let failed = false;
+        const restNoStatus = got.rest.replace(FAIL_WORDS, () => { failed = true; return ' '; }).replace(OK_WORDS, ' ');
+        const txt = cleanText(restNoStatus);
+        const low = txt.toLowerCase();
+        const letters = (txt.match(/[a-z]/gi) || []).length;
+        if (!got.amounts.length && !dates.length && /^[+\-]?\s*((pkr|rs)\.?)?\s*[+\-]?$/i.test(s.trim()) && /[+\-]|pkr|rs/i.test(s)) {
+          pendingSign = s.trim(); continue; // "- PKR" on one line, the number on the next
+        }
+        const brk = () => { const last = out[out.length - 1]; if (last && !last.brk) out.push({ brk: true }); };
+        if (letters && isHeader(low) && !got.amounts.length && !dates.length) {
+          if (/\bbalance\b/.test(low)) out.push({ balHead: true }); else brk();
+          continue;
+        }
+        if (BAL_LABEL.test(low)) { if (!got.amounts.length) balanceNext = true; brk(); continue; }
+        if (failed && !txt && !got.amounts.length && !dates.length) { const last = out[out.length - 1]; if (last && !last.sep) last.failed = true; continue; }
+        const useText = letters >= 2 && !JUNK.test(txt) && !isHeader(low) ? txt : '';
+        if (balanceNext && got.amounts.length && !useText && !dates.length) { balanceNext = false; continue; }
+        balanceNext = false;
+        if (!dates.length && !useText && !got.amounts.length) continue;
+        out.push({ date: dates[0] || null, text: useText, amounts: got.amounts, failed });
+      }
+      return out;
+    }
+
+    // A line with several amounts (e.g. debit, credit, balance): the last one is the running balance.
+    function pickAmount(list, failed) {
+      let a = list;
+      if (a.length >= 2) a = a.slice(0, -1);
+      const k = a.findIndex(x => x.bad || x.v >= 0.5);
+      if (k < 0) return null;
+      const x = { v: a[k].v, bad: !!a[k].bad, weak: !!a[k].weak, credit: a[k].credit, failed: !!failed };
+      if (x.credit == null && a.length >= 2) x.credit = k === 1; // second money column = money in
+      return x;
+    }
+
+    const add = (r, i) => { r.start = Math.min(r.start ?? i.pos, i.pos); r.end = Math.max(r.end ?? i.pos, i.pos); r.failed = r.failed || !!i.failed; return r; };
+
+    // One date per transaction: the date sits either below its description (textFirst) or above it.
+    function groupDated(all, textFirst) {
+      const recs = [];
+      let cur = null;
+      for (const i of all) {
+        if (i.brk) { if (textFirst && cur) { cur.edge = true; recs.push(cur); } cur = null; continue; }
+        if (textFirst) {
+          if (!cur) cur = { date: null, desc: '' };
+          add(cur, i);
+          if (i.text) cur.desc = (cur.desc + ' ' + i.text).trim();
+          if (i.date) { cur.date = i.date; recs.push(cur); cur = null; }
+        } else if (i.date) { cur = add({ date: i.date, desc: i.text || '' }, i); recs.push(cur); }
+        else if (cur) { add(cur, i); cur.desc = (cur.desc + ' ' + i.text).trim(); }
+        else recs.push(add({ date: null, desc: i.text, edge: true }, i));
+      }
+      if (cur && textFirst) { cur.edge = true; recs.push(cur); }
+      return recs;
+    }
+
+    // Groups description/date lines into one record per transaction. Each record knows which lines it came from.
+    // amts (text read row by row only): the amounts with their line positions, used to pick the grouping that fits.
+    function buildRecords(left, expected, carry, trim, amts) {
+      const all = left.filter(i => i.date || i.text || i.brk);
+      const L = all.filter(i => !i.brk);
+      if (!L.length) return { recs: [], lastDate: carry };
+      let recs = [];
+      let lastDate = carry;
+      let joined = 0;
+      const amtPos = amts && amts.map(a => a.pos);
+      const nDates = L.filter(i => i.date).length;
+      let perDate = nDates && nDates >= Math.max(1, Math.round(expected * 0.7));
+      if (nDates && amtPos) {
+        // Text read row by row: under a date heading there are several descriptions, each followed by its
+        // amount. Count the description blocks (text lines not split by an amount) after each date.
+        const ownPos = new Set(amts.filter(a => a.own).map(a => a.pos));
+        const loose = amts.filter(a => !a.own).map(a => ({ pos: a.pos, amt: true }));
+        const events = L.concat(loose).sort((x, y) => x.pos - y.pos);
+        let multi = 0, single = 0;
+        events.forEach((d, k) => {
+          if (!d.date) return;
+          if (d.text || ownPos.has(d.pos)) { single++; return; } // a date on the same line as a description is that row's date
+          let blocks = 0, open = false;
+          for (let j = k + 1; j < events.length && !events[j].date; j++) {
+            const e = events[j];
+            if (e.amt) { open = false; continue; }
+            if (!open) blocks++;
+            open = !ownPos.has(e.pos);
+          }
+          if (blocks >= 2) multi++; else single++;
+        });
+        perDate = !(multi > 0 && multi * 3 >= single);
+      }
+      if (perDate) {
+        // One date per transaction.
+        const idxD = [], idxT = [];
+        L.forEach((i, k) => (i.date ? idxD : idxT).push(k));
+        const blocked = idxT.length > 1 && idxT.length === idxD.length && !L.some(i => i.date && i.text) &&
+          (idxT[idxT.length - 1] < idxD[0] || idxD[idxD.length - 1] < idxT[0]);
+        if (blocked) {
+          idxT.forEach((t, k) => recs.push(add(add({ date: L[idxD[k]].date, desc: L[t].text }, L[t]), L[idxD[k]])));
+        } else {
+          const last = L[L.length - 1];
+          const sameLine = L.filter(i => i.date && i.text).length;
+          // Date below the description when the list starts with a description or ends with a date.
+          const textFirst = sameLine < nDates / 2 && (!L[0].date || (!!last.date && !last.text));
+          recs = groupDated(all, textFirst);
+        }
+        for (const r of recs) if (r.date) lastDate = r.date;
+      } else {
+        // Date headings, with several transactions under each.
+        for (const i of L) {
+          if (i.date) { lastDate = i.date; if (i.text) recs.push(add({ date: i.date, desc: i.text }, i)); }
+          else recs.push(add({ date: lastDate, desc: i.text, under: true }, i));
+        }
+        // Descriptions that wrapped onto two lines: join the shortest leftovers while there are more lines than amounts.
+        while (trim && expected > 0 && recs.length > expected) {
+          let best = -1;
+          for (let k = 1; k < recs.length; k++) if (recs[k].date === recs[k - 1].date && (best < 0 || recs[k].desc.length < recs[best].desc.length)) best = k;
+          if (best < 0) break;
+          joinRec(recs, best - 1);
+          joined++;
+        }
+      }
+      recs = recs.filter(r => !/\b(opening|closing)\s+balance\b|\bbalance\s+(b\/?f|c\/?f|brought|carried)/i.test(r.desc));
+      // A transaction cut off at the top or bottom of the screenshot.
+      while (trim && recs.length > expected) {
+        if (recs[0].edge || !recs[0].desc) recs.shift();
+        else if (recs[recs.length - 1].edge || !recs[recs.length - 1].desc) recs.pop();
+        else break;
+      }
+      return { recs, lastDate, joined };
+    }
+    function joinRec(recs, k) {
+      const a = recs[k], b = recs[k + 1];
+      a.desc = (a.desc + ' ' + b.desc).trim();
+      a.start = Math.min(a.start, b.start); a.end = Math.max(a.end, b.end);
+      a.failed = a.failed || b.failed; a.date = a.date || b.date;
+      recs.splice(k + 1, 1);
+    }
+
+    const tx = (r, a, check, page) => ({ date: r.date, desc: r.desc, v: a ? a.v : null, bad: !a || a.bad, weak: !!(a && a.weak), credit: a ? a.credit : null,
+      failed: !!(r.failed || (a && a.failed)), check: !!check, page });
+
+    function parsePage(items, carry, page) {
+      const left = [], amts = [];
+      let inBal = false;
+      items.forEach((i, pos) => {
+        if (i.balHead) { inBal = true; return; }
+        if (i.brk) { left.push({ pos, brk: true }); return; }
+        const hasLeft = !!(i.text || i.date);
+        if (hasLeft) { inBal = false; left.push(Object.assign({ pos }, i)); }
+        if (i.amounts.length && !(inBal && !hasLeft)) {
+          const a = pickAmount(i.amounts, i.failed);
+          if (a) amts.push(Object.assign(a, { pos, own: hasLeft }));
+        }
+      });
+      if (amts.some(a => !a.weak && !a.bad)) for (let k = amts.length - 1; k >= 0; k--) if (amts[k].weak) amts.splice(k, 1);
+      const lastLeftDate = left.reduce((d, i) => i.date || d, null);
+      if (!amts.length) return { tx: [], lastDate: lastLeftDate || carry };
+
+      // Are the amounts in one block after the descriptions (column order) or mixed in (row order)?
+      const loosePos = new Set(amts.filter(a => !a.own).map(a => a.pos));
+      const groups = [];
+      let g = { left: [], amts: [] }, run = 0;
+      items.forEach((i, pos) => {
+        if (i.balHead) return;
+        const isLeft = !!(i.text || i.date);
+        if (i.brk) { g.left.push(left.find(l => l.pos === pos)); return; }
+        if (isLeft) { if (run >= 2) { groups.push(g); g = { left: [], amts: [] }; } run = 0; g.left.push(left.find(l => l.pos === pos)); }
+        const a = amts.find(x => x.pos === pos);
+        if (a) { g.amts.push(a); if (!a.own) run++; }
+      });
+      groups.push(g);
+      let runs = 0, inRun = false;
+      items.forEach((i, pos) => {
+        if (loosePos.has(pos)) { if (!inRun) runs++; inRun = true; }
+        else if (i.text || i.date) inRun = false;
+      });
+      // A "Balance" heading above the rows means each row may end with its running balance (read row by row).
+      // A heading inside the amounts (read column by column) already had its balances left out above.
+      const balIdx = items.findIndex(i => i.balHead), firstLeft = items.findIndex(i => i.text || i.date);
+      const balCol = balIdx >= 0 && (firstLeft < 0 || balIdx < firstLeft);
+      const avgRun = loosePos.size / Math.max(1, runs);
+      const column = loosePos.size >= 2 && (avgRun > 2 || (avgRun === 2 && !balCol));
+      const out = [];
+      let lastDate = carry;
+
+      if (column) {
+        groups.forEach((gr, k) => {
+          const pg = groups.length > 1 ? page + '.' + k : page;
+          const { recs, lastDate: ld, joined } = buildRecords(gr.left, gr.amts.length, lastDate, true);
+          const used = new Set();
+          const own = new Map();
+          for (const a of gr.amts.filter(a => a.own)) {
+            const r = recs.find(r => r.start <= a.pos && a.pos <= r.end && !own.has(r));
+            if (r) own.set(r, a); else a.own = false;
+          }
+          const restR = recs.filter(r => !own.has(r)), restA = gr.amts.filter(a => !a.own);
+          const check = restR.length !== restA.length || joined > 0;
+          recs.forEach(r => {
+            if (own.has(r)) { out.push(tx(r, own.get(r), false, pg)); return; }
+            const k2 = restR.indexOf(r);
+            if (k2 < restA.length) { out.push(tx(r, restA[k2], check, pg)); used.add(k2); }
+          });
+          restA.forEach((a, k2) => { if (!used.has(k2)) out.push(tx({ date: (recs[recs.length - 1] || {}).date || lastDate, desc: '' }, a, true, pg)); });
+          lastDate = ld || lastDate;
+        });
+        return { tx: out, lastDate };
+      }
+
+      // Row order: each amount belongs to the description lines next to it.
+      // In a table with a balance column, the second of two amounts in a row is the balance.
+      let list = amts;
+      if (balCol) list = amts.filter((a, k) => !(k > 0 && !a.own && !amts[k - 1].own && amts[k - 1].pos === a.pos - 1 && !(amts[k + 1] && amts[k + 1].pos === a.pos + 1)));
+      const { recs, lastDate: ld } = buildRecords(left, list.length, carry, false, list);
+      if (!recs.length) return { tx: list.map(a => tx({ date: carry, desc: '' }, a, true, page)), lastDate: carry };
+      const { match } = align(recs, list);
+      // A heading-style line with no amount is usually half of a description that wrapped onto two lines.
+      for (let k = recs.length - 1; k >= 0; k--) {
+        if (match[k] || !recs[k].under) continue;
+        const prev = k > 0 && match[k - 1] && recs[k - 1].under && recs[k - 1].date === recs[k].date ? k - 1 : -1;
+        const next = k < recs.length - 1 && match[k + 1] && recs[k + 1].under && recs[k + 1].date === recs[k].date ? k + 1 : -1;
+        const into = prev >= 0 && (next < 0 || match[prev].own) ? prev : next;
+        if (into < 0) continue;
+        const lo = Math.min(k, into);
+        const keep = match[into];
+        joinRec(recs, lo);
+        match.splice(lo, 2, keep);
+      }
+      // If the text both starts and ends with a loose amount, a row was cut off at one edge and it is
+      // impossible to tell which side each amount belongs to: ask her to check the whole page.
+      const sig = items.map((i, pos) => (i.text || i.date ? 'L' : loosePos.has(pos) ? 'A' : '')).filter(Boolean);
+      const unclear = sig.length > 2 && sig[0] === 'A' && sig[sig.length - 1] === 'A';
+      recs.forEach((r, k) => {
+        if (match[k]) out.push(tx(r, match[k], !r.date || unclear, page));
+        else if (k > 0 && k < recs.length - 1 && r.desc && !r.edge) out.push(tx(r, null, false, page)); // amount not readable
+      });
+      const usedA = new Set(match.filter(Boolean));
+      for (const a of list) if (!usedA.has(a) && !a.bad) out.push(tx({ date: ld || carry, desc: '' }, a, true, page));
+      return { tx: out, lastDate: ld || carry };
+    }
+
+    // Pairs descriptions with amounts in order, keeping each pair as close together as possible
+    // (an amount may sit just before or just after its description, depending on how the text was read).
+    function align(recs, amts) {
+      const n = recs.length, m = amts.length, SKIP = 2.5, INF = 1e9;
+      const dist = (r, a) => {
+        const inside = a.pos >= r.start && a.pos <= r.end;
+        if (a.own) return inside ? 0 : INF;
+        const d = inside ? 0 : Math.min(Math.abs(a.pos - r.start), Math.abs(a.pos - r.end));
+        return d > 8 ? INF : d;
+      };
+      const dp = Array.from({ length: n + 1 }, () => new Float64Array(m + 1).fill(INF));
+      const how = Array.from({ length: n + 1 }, () => new Int8Array(m + 1));
+      dp[0][0] = 0;
+      for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) {
+        if (i && dp[i - 1][j] + SKIP < dp[i][j]) { dp[i][j] = dp[i - 1][j] + SKIP; how[i][j] = 1; }
+        if (j && dp[i][j - 1] + (amts[j - 1].own ? INF / 2 : SKIP) < dp[i][j]) { dp[i][j] = dp[i][j - 1] + (amts[j - 1].own ? INF / 2 : SKIP); how[i][j] = 2; }
+        if (i && j) { const c = dp[i - 1][j - 1] + dist(recs[i - 1], amts[j - 1]); if (c < dp[i][j]) { dp[i][j] = c; how[i][j] = 3; } }
+      }
+      const match = new Array(n).fill(null);
+      const cost = dp[n][m];
+      for (let i = n, j = m; i || j;) {
+        const h = how[i][j];
+        if (h === 3) { match[i - 1] = amts[j - 1]; i--; j--; }
+        else if (h === 1) i--;
+        else j--;
+      }
+      return { match, cost };
+    }
+
+    /* ----- what kind of transaction, and which category ----- */
+    const CREDIT_RE = /\b(salary|received|receive|deposit(ed)?|inward|refund(ed)?|reversal|cash ?back|incoming|credited|profit paid|profit credit)\b|\b(ibft|ift|ft|transfer|trf|raast|funds?|payment|remittance)\b.*\bfrom\b|^from\b|\bcredit\b(?!\s*card)/i;
+    const ATM_RE = /\b(atm|cash withdrawal|cash wdl|wdl|withdrawal)\b/i;
+    const TRANSFER_RE = /\b(ibft|ift|raast|funds? transfer|fund trf|trf|transfer|sent to|send money|interbank)\b/i;
+    const CAT_RULES = [
+      ['health', /\b(pharmacy|pharma|chemists?|medical|medicos?|medicines?|hospital|clinic|labs?|laborator(y|ies)|diagnostics?|chughtai|shaukat khanum|agha khan|aga khan|doctor|dr\.|dental|dentist|dvago|servaid|d\.? ?watson|fazal din|sehat|marham|oladoc|optics?|optical)\b/i],
+      ['kids', /\b(schools?|academy|college|university|tuition|tutor|beaconhouse|roots|lgs|grammar|froebels?|headstart|montessori|day ?care|toys?|baby|babies|kids?|pampers|mothercare|stationery|uniforms?)\b/i],
+      ['travel', /\b(pso|shell|total ?parco|totalenergies|attock|caltex|hascol|byco|go petrol|petrol|fuel|cng|filling station|careem|uber|indrive|indriver|bykea|yango|pia|airblue|serene|airsial|fly ?jinnah|airlines?|motorway|m-?tag|toll|parking|daewoo|faisal movers|railways?|booking\.com|airbnb)\b/i],
+      ['bills', /\b(bills?|electric|electricity|k-?electric|lesco|iesco|fesco|gepco|mepco|pesco|hesco|sepco|qesco|tesco|sui gas|ssgc|sngpl|gas|water|wasa|kwsc|ptcl|nayatel|storm ?fiber|wateen|fiberlink|internet|broadband|jazz|zong|telenor|ufone|mobilink|top-? ?up|recharge|easyload|netflix|spotify|youtube|apple\.com|itunes|icloud|google|rent|maintenance)\b/i],
+      ['grocery', /\b(mart|super ?market|super ?store|hyper ?star|hypermarket|grocer|grocery|groceries|imtiaz|carrefour|metro|chase ?up|al-?fatah|naheed|green valley|jalal sons|bakery|bakers|sweets|dairy|milk|meat|butcher|chicken|fruits?|vegetables?|sabzi|foodpanda|panda ?mart|utility stores?|stores?)\b/i],
+    ];
+    const KEEP_UP = new Set('pso dha atm ibft kfc lgs ptcl sngpl ssgc lesco iesco fesco gepco mepco pesco hesco sepco qesco tesco wasa pia nadra fbr pos sms wht fed cnic idc csd kwsc cng'.split(' '));
+    const SMALL = new Set('to from of and the for at in by on via'.split(' '));
+
+    function pretty(s) {
+      s = s.replace(/\b(pos|ecom|e-com|online|debit card|card)\s+(purchase|payment|trx|txn|transaction)\b/gi, ' ')
+        .replace(/^\s*(pos|purchase)\b[\s\-:]*/i, '')
+        .replace(/\b(ref(erence)?|txn|trx|tid|stan|rrn)\s*(no\.?|id|#)?\s*[:#.]?\s*\w*\d\w*/gi, ' ')
+        .replace(/[x*•]{2,}[\s-]*\d{2,}/gi, ' ')
+        .replace(/\b\d{7,}\b/g, ' ')
+        .replace(/\s+/g, ' ').trim();
+      // ALL-CAPS words from the bank become "Title Case"; short codes like PSO or ATM stay as they are.
+      s = s.split(' ').map((w, k) => {
+        const bare = w.toLowerCase().replace(/[^a-z]/g, '');
+        if (!bare || w !== w.toUpperCase() || /\d/.test(w) || KEEP_UP.has(bare) || !/[aeiouy]/.test(bare) || bare.length < 2) return w;
+        if (k > 0 && SMALL.has(bare)) return w.toLowerCase();
+        return w.toLowerCase().replace(/(^|[-(\/.])([a-z])/g, (m, p, c) => p + c.toUpperCase());
+      }).join(' ');
+      s = s.replace(/^(ibft|ift|ft|funds? transfer|fund trf|raast(?: payment| transfer)?|inter ?bank(?: funds?)? transfer)(?:[\s-]*(?:out|in))?\s+(to|from)\b/i, (m, a, dir) => 'Transfer ' + dir.toLowerCase());
+      return s.slice(0, 60);
+    }
+
+    function classify(desc, credit) {
+      if (credit === true || (credit == null && CREDIT_RE.test(desc))) return { kind: 'credit', cat: 'other' };
+      if (ATM_RE.test(desc)) return { kind: 'atm', cat: 'other' };
+      for (const [cat, re] of CAT_RULES) if (re.test(desc)) return { kind: 'spend', cat };
+      if (TRANSFER_RE.test(desc)) return { kind: 'transfer', cat: 'other' };
+      return { kind: 'spend', cat: 'other' };
+    }
+
+    function parse(text, now) {
+      now = now || new Date();
+      const items = readLines(text, now);
+      const pages = [[]];
+      for (const i of items) { if (i.sep) { if (pages[pages.length - 1].length) pages.push([]); } else pages[pages.length - 1].push(i); }
+      const known = pages.length > 1;
+      let carry = null;
+      const tx = [];
+      pages.forEach((p, k) => {
+        const r = parsePage(p, carry, known ? String(k) : 'x');
+        tx.push(...r.tx);
+        carry = r.lastDate || carry;
+      });
+      return tx.filter(t => t.bad ? !!t.desc : t.v >= 0.5).map(t => {
+        const desc = (t.desc || '').replace(/\s+/g, ' ').trim();
+        const c = classify(desc, t.credit);
+        return {
+          date: t.date, amount: t.bad ? 0 : Math.round(t.v), desc, note: pretty(desc), cat: c.cat,
+          kind: t.bad ? 'noamount' : t.failed ? 'failed' : c.kind,
+          check: !t.bad && (!!t.check || !t.date), unsure: !t.bad && (t.weak || !t.date), page: t.page === 'x' ? null : t.page,
+        };
+      });
+    }
+
+    return { parse, readLines };
+  })();
+  /* BANK-PARSER-END */
+
+  /* ---------- bank import: screenshot text → review → add ---------- */
+  const IMPORT_SKIP_DAYS = 120;
+  let imp = null; // { text, rows, picker, overrides }
+  // Closing the list loses it (nothing was added yet), so ask first when something is ticked.
+  function okToDropImport() {
+    if (openPanelId !== 'importPanel' || !imp || !imp.rows.some(r => r.on)) return true;
+    return confirm('Close without adding? Nothing from this list has been added yet.');
+  }
+
+  function shortDate(s) {
+    const d = parseYmd(s);
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+  }
+
+  function openImport() {
+    if (!okToAddHere()) return;
+    imp = { text: '', rows: [], picker: -1, overrides: new Map() };
+    showPasteStage(false);
+    openPanel('importPanel', 'pasteBtn');
+  }
+
+  function showPasteStage(more) {
+    $('impPaste').hidden = false;
+    $('impReview').hidden = true;
+    $('importAdd').hidden = true;
+    $('importTitle').textContent = more ? 'Paste the next one' : 'Add from bank';
+    $('importSub').textContent = more ? 'Copy the text of the next screenshot, then tap Paste.' : 'Copy the text from the bank screenshots, then tap Paste.';
+    $('importCancel').textContent = more ? 'Back to the list' : 'Cancel';
+    $('pasteBox').value = '';
+    $('pasteMsg').hidden = true;
+    $('pasteHelp').open = !meta.importUsed; // explained the first time
+    $('importBody').scrollTop = 0;
+  }
+
+  function showPasteMsg(msg) {
+    $('pasteMsg').textContent = msg;
+    $('pasteMsg').hidden = false;
+  }
+
+  function takeText(t) {
+    if (!imp) return;
+    t = String(t || '').trim();
+    $('pasteBox').value = '';
+    if (!t) return;
+    const text = imp.text ? imp.text + '\n-----\n' + t : t;
+    const rows = buildImportRows(text);
+    if (rows.length === imp.rows.length) {
+      showPasteMsg(imp.rows.length
+        ? 'No new transactions in that text.'
+        : 'No transactions found in that text. Make sure the screenshot shows the list of transactions with their amounts.');
+      return;
+    }
+    imp.text = text;
+    imp.rows = rows;
+    imp.picker = -1;
+    $('pasteBox').blur();
+    showReview();
+  }
+
+  function buildImportRows(text) {
+    const now = new Date();
+    const todayS = ymd(now);
+    const rows = BankParser.parse(text, now)
+      .map(t => ({ date: t.date && t.date <= todayS ? t.date : todayS, noDate: !t.date, amount: t.amount, note: t.note,
+        cat: t.cat, kind: t.kind, check: t.check, unsure: t.unsure, page: t.page }))
+      .filter(r => r.kind === 'noamount' ? !!r.note : validAmount(r.amount));
+    const spendish = r => r.kind === 'spend' || r.kind === 'transfer' || r.kind === 'atm';
+
+    // The same transaction on two overlapping screenshots.
+    const seen = new Map();
+    for (const r of rows) {
+      if (!spendish(r)) continue;
+      const k = `${r.date}|${r.amount}`;
+      const firsts = seen.get(k) || [];
+      const twin = firsts.find(f => f.page !== r.page); // the same row on another screenshot (real repeats on one screenshot are kept)
+      if (twin) r.twice = true;
+      else { firsts.push(r); seen.set(k, firsts); }
+    }
+    // Already in the app: same amount within 3 days (closest date first).
+    const used = new Set();
+    for (let tol = 0; tol <= 3; tol++) {
+      for (const r of rows) {
+        if (!spendish(r) || r.twice || r.dup) continue;
+        const e = expenses.find(x => !used.has(x.id) && x.amount === r.amount &&
+          Math.abs(Math.round((parseYmd(x.date) - parseYmd(r.date)) / DAY)) === tol);
+        if (e) { used.add(e.id); r.dup = e; }
+      }
+    }
+    // Left out on purpose last time.
+    const skips = Array.isArray(meta.bankSkip) ? meta.bankSkip.slice() : [];
+    for (const r of rows) {
+      if (r.kind !== 'spend' || r.twice || r.dup) continue;
+      const j = skips.indexOf(`${r.date}|${r.amount}`);
+      if (j >= 0) { skips.splice(j, 1); r.skipped = true; }
+    }
+    // A monthly bill that is due this month (same name, or same amount).
+    const cym = ym(now) + '-';
+    const due = dueBills();
+    for (const r of rows) {
+      if ((r.kind !== 'spend' && r.kind !== 'transfer') || r.twice || r.dup || r.skipped || !r.date.startsWith(cym)) continue;
+      const byName = b => b.name && b.name.trim().length >= 3 &&
+        new RegExp('(^|[^a-z0-9])' + b.name.trim().toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^a-z0-9])').test(r.note.toLowerCase());
+      let k = due.findIndex(byName);
+      const sure = k >= 0;
+      if (!sure) k = due.findIndex(b => b.amount === r.amount && (b.cat === r.cat || r.cat === 'other'));
+      if (k < 0) continue;
+      const [b] = due.splice(k, 1);
+      Object.assign(r, { bill: b.id, billName: billLabel(b), billNote: b.name || '', billSure: sure });
+      if (sure) Object.assign(r, { cat: b.cat, kind: 'spend' });
+    }
+    // Ticked by default: new spending with a description. Her own changes are kept when she pastes more.
+    const occ = new Map();
+    for (const r of rows) {
+      r.on = r.kind === 'spend' && !r.twice && !r.dup && !r.skipped && !r.unsure && !r.check && !!r.note && !(r.bill && !r.billSure);
+      r.defOn = r.on;
+      const base = `${r.date}|${r.amount}`;
+      const n = occ.get(base) || 0;
+      occ.set(base, n + 1);
+      r.key = `${base}|${n}`;
+      const o = imp && imp.overrides.get(r.key);
+      if (o) { r.on = o.on && r.kind !== 'noamount'; r.cat = o.cat; }
+    }
+    return rows;
+  }
+
+  function rowStatus(r) {
+    if (r.kind === 'noamount') return ['Amount not readable · add it by hand', true];
+    if (r.dup) return [`Already added${r.dup.note ? ' as “' + r.dup.note + '”' : ''}`, false];
+    if (r.twice) return ['Also on another screenshot · tick if paid twice', false];
+    if (r.kind === 'failed') return ['Failed · no money was taken', false];
+    if (r.kind === 'credit') return ['Money in · not an expense', false];
+    if (r.bill) return [r.billSure ? `Monthly bill: ${r.billName}` : `Same amount as your monthly bill “${r.billName}” · tick to add it as that bill`, false];
+    if (r.kind === 'atm' && !r.on) return ['Cash withdrawal · tick to count it', false];
+    if (r.kind === 'transfer' && !r.on) return ['Transfer · tick if it was spending', false];
+    if (r.skipped && !r.on) return ['You left this out last time', false];
+    if (r.noDate) return ['Date not found · tick to add it for today', true];
+    if (r.unsure) return [r.on ? 'Please check this one' : 'Not sure this is a payment · tick to add', true];
+    if (r.check) return [r.on ? 'Please check this one' : 'Check the amount on the screenshot · tick to add', true];
+    return [r.on ? 'New' : 'Not ticked', false];
+  }
+
+  function showReview() {
+    $('impPaste').hidden = true;
+    $('impReview').hidden = false;
+    $('importCancel').textContent = 'Cancel';
+    $('importRaw').textContent = imp.text;
+    renderImport();
+    $('importBody').scrollTop = 0;
+    setTimeout(() => { const b = document.querySelector('#importList .imp-check'); if (b) b.focus({ preventScroll: true }); }, 50);
+  }
+
+  function renderImport(focusKey) {
+    const kids = [];
+    imp.rows.forEach((r, k) => {
+      const [status, warn] = rowStatus(r);
+      const c = CAT[r.cat];
+      const can = r.kind !== 'noamount';
+      const desc = r.note || 'No description';
+      const amt = can ? (r.kind === 'credit' ? '+' : '') + 'Rs ' + fmt(r.amount) : '';
+      kids.push(el('div', { class: 'imp-row' + (r.on ? '' : ' off') }, [
+        el('button', Object.assign({ class: 'imp-cat c-' + r.cat, 'data-k': k + 'c', 'aria-label': `Category for ${desc}: ${c.name}. Tap to change`, 'aria-expanded': String(imp.picker === k),
+          onclick: () => { imp.picker = imp.picker === k ? -1 : k; renderImport(k + 'c'); } }, can ? {} : { disabled: '' }), c.e),
+        el('button', { class: 'imp-check', role: 'checkbox', 'data-k': k, 'aria-checked': String(r.on), 'aria-disabled': String(!can),
+          'aria-label': `${desc}, ${can ? amt : 'amount not readable'}, ${shortDate(r.date)}. ${status}`, onclick: () => toggleRow(k) }, [
+          el('span', { class: 'imp-main' }, [
+            el('span', { class: 'imp-top' }, [el('span', { class: 'imp-desc' }, desc), el('span', { class: 'imp-amt num' }, amt)]),
+            el('span', { class: 'imp-sub' + (warn ? ' warn' : '') }, `${shortDate(r.date)} · ${status}`),
+          ]),
+          el('span', { class: 'imp-box', 'aria-hidden': 'true' }, r.on ? svg('M5 12.5l4.5 4.5L19 7.5', 18) : null),
+        ]),
+      ]));
+      if (imp.picker === k) {
+        kids.push(el('div', { class: 'imp-picker', role: 'group', 'aria-label': 'Choose a category' }, CATS.map(cc =>
+          el('button', { class: 'c-' + cc.id, 'data-k': k + cc.id, 'aria-label': cc.name, 'aria-pressed': String(cc.id === r.cat), onclick: () => setRowCat(k, cc.id) }, cc.e))));
+      }
+    });
+    $('importList').replaceChildren(...kids);
+    const on = imp.rows.filter(r => r.on);
+    const sum = on.reduce((s, r) => s + r.amount, 0);
+    $('importTitle').textContent = 'From your bank';
+    $('importSub').textContent = `${plural(imp.rows.length, 'transaction')} found. Tap a row to tick or untick it. Tap an icon to change the category.`;
+    const add = $('importAdd');
+    add.hidden = false;
+    add.disabled = !on.length;
+    add.textContent = on.length ? `Add ${plural(on.length, 'expense')} · Rs ${fmt(sum)}` : 'Nothing ticked';
+    if (focusKey != null) { const b = $('importList').querySelector(`[data-k="${focusKey}"]`); if (b) b.focus({ preventScroll: true }); }
+  }
+
+  function toggleRow(k) {
+    const r = imp && imp.rows[k];
+    if (!r) return;
+    if (r.kind === 'noamount') { toast('The amount could not be read. Add this one with “Add expense”.'); return; }
+    r.on = !r.on;
+    imp.overrides.set(r.key, { on: r.on, cat: r.cat });
+    renderImport(k);
+  }
+
+  function setRowCat(k, cat) {
+    const r = imp && imp.rows[k];
+    if (!r) return;
+    r.cat = cat;
+    if (r.kind !== 'noamount') r.on = true; // choosing a category means she wants it
+    imp.overrides.set(r.key, { on: r.on, cat: r.cat });
+    imp.picker = -1;
+    renderImport(k + 'c');
+  }
+
+  function importAdd() {
+    if (!imp || openPanelId !== 'importPanel') return;
+    const t = Date.now();
+    const entries = imp.rows.filter(r => r.on && validAmount(r.amount)).map((r, k) => {
+      const linked = r.bill && activeBill(r.bill);
+      const e = { id: uid(), amount: r.amount, cat: linked ? linked.cat : r.cat, note: ((linked && r.billNote) || r.note || '').slice(0, 60), date: r.date, created: t + k };
+      if (linked) e.bill = r.bill;
+      return e;
+    }).filter(isValid);
+    if (!entries.length) return;
+    expenses.push(...entries);
+    if (!saveExpenses()) { expenses.splice(expenses.length - entries.length); return; }
+    // Rows she unticked on purpose start unticked next time.
+    const skipBefore = meta.bankSkip;
+    const cutoff = ymd(new Date(t - IMPORT_SKIP_DAYS * DAY));
+    const leftOut = imp.rows.filter(r => r.defOn && !r.on).map(r => `${r.date}|${r.amount}`);
+    const keep = (Array.isArray(skipBefore) ? skipBefore : []).filter(k => typeof k === 'string' && k >= cutoff);
+    if (keep.length || leftOut.length) meta.bankSkip = keep.concat(leftOut); else delete meta.bankSkip;
+    meta.importUsed = true;
+    if (!meta.firstUse) meta.firstUse = t;
+    saveMeta();
+    const ids = new Set(entries.map(e => e.id));
+    const sum = entries.reduce((s, e) => s + e.amount, 0);
+    imp = null;
+    closePanel(true);
+    filterCat = null;
+    quickCache = null;
+    goToDate(entries.reduce((a, e) => (e.date > a ? e.date : a), entries[0].date));
+    render();
+    window.scrollTo(0, 0);
+    toast(`Added ${plural(entries.length, 'expense')} · Rs ${fmt(sum)}`, { label: 'Undo', fn: () => {
+      const before = expenses;
+      expenses = expenses.filter(e => !ids.has(e.id));
+      if (!saveExpenses()) { expenses = before; return; }
+      if (skipBefore) meta.bankSkip = skipBefore; else delete meta.bankSkip;
+      saveMeta();
+      quickCache = null;
+      render();
+    } });
+  }
+
+  $('importBtn').addEventListener('click', openImport);
+  $('pasteBtn').addEventListener('click', async () => {
+    let t = '';
+    try { t = await navigator.clipboard.readText(); } catch {}
+    if (openPanelId !== 'importPanel') return;
+    if (!t || !t.trim()) { showPasteMsg('Nothing to paste yet. Copy the text first, or tap and hold in the box below and choose Paste.'); $('pasteBox').focus(); return; }
+    takeText(t);
+  });
+  $('pasteBox').addEventListener('paste', e => {
+    const t = e.clipboardData && e.clipboardData.getData('text/plain');
+    if (t && t.trim()) { e.preventDefault(); takeText(t); }
+  });
+  $('pasteBox').addEventListener('input', e => {
+    const v = e.target.value;
+    if ((e.inputType && e.inputType.startsWith('insertFromPaste')) || (!e.inputType && v.length > 30)) takeText(v);
+  });
+  $('pasteMore').addEventListener('click', () => { showPasteStage(true); $('pasteBtn').focus({ preventScroll: true }); });
+  $('importAdd').addEventListener('click', importAdd);
+  $('importCancel').addEventListener('click', () => {
+    if (imp && imp.rows.length && $('impReview').hidden) { showReview(); return; }
+    if (okToDropImport()) closePanel();
+  });
+  $('copyRaw').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(imp ? imp.text : ''); toast('Text copied'); }
+    catch { toast('Could not copy. Select the text and copy it.'); }
+  });
+
   /* ---------- toast ---------- */
   let toastTimer = 0;
   function toast(msg, action) {
@@ -1148,7 +1968,7 @@ button.banner:active{background:var(--surface-2)}
   /* ---------- keyboard (for computers) ---------- */
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-      if (openPanelId) closePanel();
+      if (openPanelId) { if (okToDropImport()) closePanel(); }
       else closeSheet();
       return;
     }

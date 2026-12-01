@@ -36,6 +36,52 @@ The app has to be at an `https://` link so the iPhone can install it. Any free s
 - **Monthly bills:** when adding rent, school fee, electricity and so on, tap **Monthly** before choosing the category. From next month it appears under *Bills due*: tap **Add** (same amount), tap the bill to change the amount first, or tap **✕** to skip it this month. To stop a bill for good, tap it under *Bills due* and tap **Stop bill** (Undo is offered). If she types a bill by hand with the same name and category (e.g. "Rent"), it counts as paid and won't be suggested twice.
 - **Quick add:** anything she adds 2+ times with the same amount and note (e.g. "Milk 220") becomes a one-tap button. Every one-tap add shows **Undo**.
 
+## Add from bank screenshots
+Everything happens on the phone. The iPhone reads the text in the screenshots, and nothing is sent anywhere.
+
+**Each time (about a minute):**
+1. In the bank app, open the list of transactions and take screenshots (Side + Volume Up). Scroll down and take more if the list is long. Overlapping screenshots are fine.
+2. In **Photos**, select the screenshots, tap **Share**, then **Bank to Expenses**. A notification says the text was copied.
+3. Open **Expenses**, tap **⋯ → Add from bank screenshots → Paste**. If the iPhone shows a small **Paste** bubble, tap it.
+4. Check the list. New spending is ticked. These rows are not ticked:
+   - money in
+   - transfers
+   - cash withdrawals
+   - failed payments
+   - rows already in the app (same amount within 3 days)
+   - rows that appear twice because the screenshots overlap
+
+   Tap a row to tick or untick it. Tap its icon to change the category. Then tap **Add**. Undo is offered.
+
+The app remembers rows she unticked, so next time they start unticked. If a row matches a monthly bill that is due, it is linked to that bill.
+
+**No shortcut?** Open one screenshot in Photos, tap the **text button** (bottom right), then **Copy All**. Paste it in the app. For the next screenshot, tap **+ Paste another screenshot**.
+
+### One-time setup: the "Bank to Expenses" shortcut
+This works on an iPhone XS or newer. It needs the free **Shortcuts** app, which is already on the phone.
+1. Open **Shortcuts** and tap **+**.
+2. Tap the name at the top and rename it **Bank to Expenses**.
+3. Open the shortcut's settings: the **ⓘ** button, or the arrow next to the name, then **Details**. Turn on **Show in Share Sheet**. At the top of the shortcut, tap the input type and keep only **Images**.
+4. Add the action **Repeat with Each**. It repeats with each item in *Shortcut Input*.
+5. Inside the repeat, add **Extract Text from Image**. It uses *Repeat Item*.
+6. Still inside the repeat, add a **Text** action. In its box:
+   - tap the **Text from Image** variable above the keyboard,
+   - press **Return**,
+   - type `#####`. This line tells the app where each screenshot ends.
+7. After **End Repeat**, add **Combine Text**, set to combine *Repeat Results* with **New Lines**.
+8. Add **Copy to Clipboard**. It copies *Combined Text*.
+9. Add **Show Notification** with the text: `Copied. Open Expenses → ⋯ → Add from bank → Paste`.
+
+Test it once: select a screenshot in Photos → Share → **Bank to Expenses**.
+
+### Optional: a 9 pm reminder
+In **Shortcuts**, go to **Automation → +**, choose **Time of Day**, set **9:00 PM, Daily**, and choose **Run Immediately**. Add **Show Notification** with "Did you add today's expenses?".
+
+A daily reminder in the **Reminders** app works just as well and is simpler.
+
+### If the rows look wrong
+The bank's screen layout decides how the text comes out. In the review list, open **Something looks wrong? → Copy this text** and send that text, with the screenshot, to whoever maintains the app. The reading rules live in `index.html` between `BANK-PARSER-START` and `BANK-PARSER-END`.
+
 ## Backup (once a month)
 The data lives only on her phone, and **removing the app icon removes the data too**.
 Tap **⋯ → Save a backup**, then choose **Save to Files** (iCloud Drive).
